@@ -1,0 +1,35 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Checkout') {
+            steps {
+                git branch: 'main',
+                    url: 'https://github.com/houdaelorf/DevOps-AppGestionDesProjets.git',
+                    credentialsId: 'github-token'
+            }
+        }
+        stage('Clean') {
+            steps { dir('backend') { sh 'mvn clean' } }
+        }
+        stage('Compile') {
+            steps { dir('backend') { sh 'mvn compile' } }
+        }
+        stage('Tests unitaires') {
+            steps { dir('backend') { sh 'mvn test' } }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
+                }
+            }
+        }
+        stage('Package JAR') {
+            steps { dir('backend') { sh 'mvn package -DskipTests' } }
+            post {
+                success {
+                    archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
+                }
+            }
+        }
+    }
+}
