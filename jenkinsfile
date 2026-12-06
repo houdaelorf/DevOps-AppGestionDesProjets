@@ -6,7 +6,6 @@ pipeline {
             steps {
                 git branch: 'main',
                     url: 'https://github.com/houdaelorf/DevOps-AppGestionDesProjets.git',
-                    credentialsId: 'github-token'
             }
         }
         stage('Clean') {
