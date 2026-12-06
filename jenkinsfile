@@ -30,5 +30,27 @@ pipeline {
                 }
             }
         }
+            
+                    stage('Build images Docker') {
+            steps {
+                sh 'docker build -t houdaelorf/projet-backend:latest backend'
+                sh 'docker build -t houdaelorf/projet-frontend:latest frontend'
+            }
+        }
+
+        stage('Push Docker Hub') {
+            steps {
+                withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
+                                                  usernameVariable: 'DH_USER',
+                                                  passwordVariable: 'DH_PASS')]) {
+                    sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
+                    sh 'docker push houdaelorf/projet-backend:latest'
+                    sh 'docker push houdaelorf/projet-frontend:latest'
+                }
+            }
+            post {
+                always { sh 'docker logout' }
+            }
+        }
     }
 }
