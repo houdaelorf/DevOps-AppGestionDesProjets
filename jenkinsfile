@@ -1,11 +1,9 @@
 pipeline {
     agent any
-
     stages {
         stage('Checkout') {
             steps {
-                git branch: 'main',
-                    url: 'https://github.com/houdaelorf/DevOps-AppGestionDesProjets.git',
+                git branch: 'main', url: 'https://github.com/houdaelorf/DevOps-AppGestionDesProjets.git'
             }
         }
         stage('Clean') {
@@ -17,27 +15,21 @@ pipeline {
         stage('Tests unitaires') {
             steps { dir('backend') { sh 'mvn test' } }
             post {
-                always {
-                    junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml'
-                }
+                always { junit allowEmptyResults: true, testResults: 'backend/target/surefire-reports/*.xml' }
             }
         }
         stage('Package JAR') {
             steps { dir('backend') { sh 'mvn package -DskipTests' } }
             post {
-                success {
-                    archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true
-                }
+                success { archiveArtifacts artifacts: 'backend/target/*.jar', fingerprint: true }
             }
         }
-            
-                    stage('Build images Docker') {
+        stage('Build images Docker') {
             steps {
                 sh 'docker build -t houdaelorf/projet-backend:latest backend'
                 sh 'docker build -t houdaelorf/projet-frontend:latest frontend'
             }
         }
-
         stage('Push Docker Hub') {
             steps {
                 withCredentials([usernamePassword(credentialsId: 'dockerhub-creds',
