@@ -26,8 +26,8 @@ pipeline {
         }
         stage('Build images Docker') {
             steps {
-                sh 'docker build -t houdaelorf/projet-backend:latest backend'
-                sh 'docker build -t houdaelorf/projet-frontend:latest frontend'
+                sh 'docker build -t houdaorf/projet-backend:latest backend'
+                sh 'docker build -t houdaorf/projet-frontend:latest frontend'
             }
         }
         stage('Push Docker Hub') {
@@ -36,8 +36,8 @@ pipeline {
                                                   usernameVariable: 'DH_USER',
                                                   passwordVariable: 'DH_PASS')]) {
                     sh 'echo "$DH_PASS" | docker login -u "$DH_USER" --password-stdin'
-                    sh 'docker push houdaelorf/projet-backend:latest'
-                    sh 'docker push houdaelorf/projet-frontend:latest'
+                    sh 'docker push houdaorf/projet-backend:latest'
+                    sh 'docker push houdaorf/projet-frontend:latest'
                 }
             }
             post {
